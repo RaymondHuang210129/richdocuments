@@ -11,7 +11,8 @@ use OCA\Richdocuments\AppConfig;
 use OCA\Richdocuments\WOPI\Parser;
 use Symfony\Component\Console\Output\OutputInterface;
 
-class ConnectivityService {
+class ConnectivityService
+{
 	public function __construct(
 		private AppConfig $appConfig,
 		private DiscoveryService $discoveryService,
@@ -23,7 +24,8 @@ class ConnectivityService {
 	/**
 	 * @throws Exception
 	 */
-	public function testDiscovery(OutputInterface $output): void {
+	public function testDiscovery(OutputInterface $output): void
+	{
 		$this->discoveryService->resetCache();
 		$this->discoveryService->fetch();
 		$output->writeln('<info>✓ Fetched /hosting/discovery endpoint</info>');
@@ -36,7 +38,8 @@ class ConnectivityService {
 		$output->writeln('<info>✓ Valid capabilities entry</info>');
 	}
 
-	public function testCapabilities(OutputInterface $output): void {
+	public function testCapabilities(OutputInterface $output): void
+	{
 		$this->capabilitiesService->resetCache();
 		$this->capabilitiesService->fetch();
 		$output->writeln('<info>✓ Fetched /hosting/capabilities endpoint</info>');
@@ -54,9 +57,11 @@ class ConnectivityService {
 	 * it is likely a misconfiguration on your WOPI server. Collabora will inherit the URL to use
 	 * form the request and the ssl.enable/ssl.termination settings and server_name (if configured)
 	 */
-	public function autoConfigurePublicUrl(): void {
+	public function autoConfigurePublicUrl(): void
+	{
 		$determinedUrl = $this->parser->getUrlSrcValue('application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-		$detectedUrl = $this->appConfig->domainOnly($determinedUrl);
+		$browser_pos = \strpos($determinedUrl, '/browser');
+		$detectedUrl = \rtrim(\substr($determinedUrl, 0, $browser_pos), '/');
 		$this->appConfig->setAppValue('public_wopi_url', $detectedUrl);
 	}
 }
